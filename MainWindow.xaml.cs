@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using CefSharp;
 using CefSharp.Wpf;
 
 namespace Browser;
@@ -20,17 +21,20 @@ public partial class MainWindow : Window
     private TabItem AddTab(string url, bool select)
     {
         var browser = new ChromiumWebBrowser(url);
-
         var item = new TabItem { Content = browser, Header = "新标签页" };
-        browser.TitleChanged += (_, e) =>
+
+        browser.TitleChanged += (_, _) =>
         {
-            item.Header = string.IsNullOrWhiteSpace(e.Title) ? "新标签页" : e.Title;
+            var t = browser.Title;
+            item.Header = string.IsNullOrWhiteSpace(t) ? "新标签页" : t;
         };
-        browser.AddressChanged += (_, e) =>
+
+        browser.AddressChanged += (_, _) =>
         {
             if (ReferenceEquals(Tabs.SelectedItem, item))
-                AddressBar.Text = e.Address;
+                AddressBar.Text = browser.Address ?? "";
         };
+
         browser.LoadingStateChanged += (_, e) =>
         {
             if (ReferenceEquals(Tabs.SelectedItem, item))
@@ -39,7 +43,6 @@ public partial class MainWindow : Window
 
         Tabs.Items.Add(item);
         if (select) Tabs.SelectedItem = item;
-
         browser.Focus();
         return item;
     }
@@ -83,7 +86,6 @@ public partial class MainWindow : Window
             item.Content = null;
         }
         Tabs.Items.Remove(item);
-
         if (Tabs.Items.Count == 0) AddTab(AppSettings.Current.HomePageUrl(), true);
     }
 
@@ -127,14 +129,14 @@ public partial class MainWindow : Window
         s.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ||
         System.Text.RegularExpressions.Regex.IsMatch(s, @"^[\w.-]+\.\w{2,}(/|$)");
 
-    private void OnBack(object sender, RoutedEventArgs e) => ActiveBrowser?.Back();
-    private void OnForward(object sender, RoutedEventArgs e) => ActiveBrowser?.Forward();
+    private void OnBack(object sender, RoutedEventArgs e) => ActiveBrowser?.GetBrowser()?.GoBack();
+    private void OnForward(object sender, RoutedEventArgs e) => ActiveBrowser?.GetBrowser()?.GoForward();
 
     private void OnReload(object sender, RoutedEventArgs e)
     {
-        var b = ActiveBrowser;
+        var b = ActiveBrowser?.GetBrowser();
         if (b == null) return;
-        if (b.IsLoading) b.Stop();
+        if (ActiveBrowser.IsLoading) b.StopLoad();
         else b.Reload();
     }
 

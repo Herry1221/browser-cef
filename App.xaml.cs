@@ -26,7 +26,7 @@ public partial class App : Application
         {
             CachePath = AppSettings.Current.CacheDir,
             BrowserSubprocessPath = System.IO.Path.Combine(AppContext.BaseDirectory, "CefSharp.BrowserSubprocess.exe"),
-            LogFile = System.IO.Path.Combine(AppSettings.Current.Dir, "debug.log"),
+            LogFile = System.IO.Path.Combine(AppSettings.Dir, "debug.log"),
             Locale = "zh-CN",
             MultiThreadedMessageLoop = false,
         };

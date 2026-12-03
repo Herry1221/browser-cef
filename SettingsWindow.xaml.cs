@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
@@ -104,12 +105,25 @@ public partial class SettingsWindow : Window
 
         try
         {
-            Cef.GetGlobalRequestContext().LoadExtension(dir, null, null);
-            ExtensionLog.Text = $"已提交加载：{dir}\n能否工作取决于该扩展用到的 chrome.* API 是否被 CEF 支持。";
+            var ctx = Cef.GetGlobalRequestContext();
+            var mi = ctx.GetType().GetMethod("LoadExtension");
+            if (mi == null)
+            {
+                ExtensionLog.Text =
+                    $"当前 CefSharp（CEF {Cef.CefVersion}）未暴露 LoadExtension，无法加载扩展。\n" +
+                    "扩展支持在不同 CefSharp 版本间反复变动，这个版本下该功能不可用。";
+                return;
+            }
+
+            var ps = mi.GetParameters();
+            var args = new object[ps.Length];
+            if (ps.Length > 0) args[0] = dir;
+            mi.Invoke(ctx, args);
+            ExtensionLog.Text = $"已提交加载：{dir}";
         }
         catch (Exception ex)
         {
-            ExtensionLog.Text = "加载失败：" + ex.Message;
+            ExtensionLog.Text = "加载失败：" + (ex.InnerException?.Message ?? ex.Message);
         }
     }
 
