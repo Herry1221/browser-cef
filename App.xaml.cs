@@ -12,6 +12,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        ThemeManager.Init();
         AppSettings.Load();
         InitializeCef();
 
