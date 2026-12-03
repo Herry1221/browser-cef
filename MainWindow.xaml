@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Browser.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="浏览器"
+    Height="860" Width="1320"
+    WindowStartupLocation="CenterScreen"
+    Background="#F3F3F3">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#FAFAFA" BorderBrush="#E5E5E5" BorderThickness="0,0,0,1" Padding="8,7">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BackBtn" Grid.Column="0" Content="←" Width="34" Height="30" Margin="0,0,4,0" ToolTip="后退" Click="OnBack" />
+                <Button x:Name="ForwardBtn" Grid.Column="1" Content="→" Width="34" Height="30" Margin="0,0,4,0" ToolTip="前进" Click="OnForward" />
+                <Button x:Name="ReloadBtn" Grid.Column="2" Content="⟳" Width="34" Height="30" Margin="0,0,8,0" ToolTip="刷新 / 停止" Click="OnReload" />
+
+                <TextBox x:Name="AddressBar" Grid.Column="3" Height="32" VerticalContentAlignment="Center" FontSize="14" Padding="10,0" BorderBrush="#D0D0D0" KeyDown="OnAddressKeyDown" ToolTip="输入网址回车打开，输入关键字回车搜索" />
+
+                <Button Grid.Column="4" Content="＋" Width="34" Height="30" Margin="8,0,0,0" ToolTip="新建标签页 (Ctrl+T)" Click="OnNewTab" />
+                <Button Grid.Column="5" Content="✕" Width="34" Height="30" Margin="4,0,0,0" ToolTip="关闭当前标签页 (Ctrl+W)" Click="OnCloseCurrentTab" />
+                <Button Grid.Column="6" Content="⚙" Width="34" Height="30" Margin="8,0,0,0" ToolTip="设置" Click="OnSettings" />
+            </Grid>
+        </Border>
+
+        <TabControl x:Name="Tabs" Grid.Row="1" SelectionChanged="OnTabSelectionChanged" Background="White" BorderThickness="0" Padding="0" />
+    </Grid>
+</Window>
