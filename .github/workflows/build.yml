@@ -1,0 +1,58 @@
+name: build-windows
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: 构建
+        id: build
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $code = 1
+          try {
+            pwsh -NoProfile -File ./build.ps1 -Configuration Release *>&1 | Tee-Object -FilePath build.log
+            $code = $LASTEXITCODE
+          } catch {
+            ($_ | Out-String) | Tee-Object -FilePath build.log -Append
+            $code = 1
+          }
+          if ($code -ne 0) { exit 1 }
+
+      - name: 打包
+        if: steps.build.outcome == 'success'
+        shell: pwsh
+        run: Compress-Archive -Path ./dist/* -DestinationPath './browser-win-x64.zip' -Force
+
+      - name: 上传构建产物
+        if: steps.build.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: 浏览器 build ${{ github.run_number }}
+          body: 由 GitHub Actions windows-latest 编译，解压后运行 浏览器.exe
+          files: ./browser-win-x64.zip
+
+      - name: 上传失败日志
+        if: steps.build.outcome != 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fail-${{ github.run_number }}
+          name: 构建失败 build ${{ github.run_number }}
+          body: 构建失败，日志见附件 build.log
+          files: ./build.log
