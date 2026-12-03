@@ -84,9 +84,11 @@
 
                 <TextBlock Text="扩展程序" FontSize="19" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,8" />
-                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource WarnFg}"
-                           Background="{DynamicResource WarnBg}" Padding="12,10" CornerRadius="8" Margin="0,0,0,12"
-                           Text="基于 CEF 的扩展支持是实验性的：只能加载已解压的扩展目录，且仅支持 CEF 实现了的那部分 chrome.* API。" />
+
+                <Border Background="{DynamicResource WarnBg}" CornerRadius="8" Padding="12,10" Margin="0,0,0,12">
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource WarnFg}"
+                               Text="基于 CEF 的扩展支持是实验性的：只能加载已解压的扩展目录，且仅支持 CEF 实现了的那部分 chrome.* API。" />
+                </Border>
 
                 <Button Content="加载扩展目录…" Padding="14,5" HorizontalAlignment="Left" Click="OnLoadExtension" />
                 <TextBlock x:Name="ExtensionLog" TextWrapping="Wrap"
