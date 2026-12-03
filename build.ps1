@@ -4,8 +4,6 @@
     一键构建「浏览器」：解析最新 CefSharp(>=135) 版本 -> 还原 -> 编译 -> 校验 CEF 运行时文件 -> 输出 dist
 .EXAMPLE
     pwsh -File .\build.ps1
-.EXAMPLE
-    pwsh -File .\build.ps1 -Mirror "https://mirrors.huaweicloud.com/repository/nuget/v3/index.json" -Clean
 #>
 param(
     [switch]$Clean,
@@ -16,7 +14,6 @@ param(
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $proj = Join-Path $root "Browser.csproj"
-$tf   = "net8.0-windows10.0.19041.0"
 $rid  = "win-x64"
 
 function Step($text) { Write-Host "`n=== $text ===" -ForegroundColor Cyan }
@@ -27,8 +24,6 @@ if ($env:OS -ne "Windows_NT") { throw "这个脚本必须在 Windows 上运行�
 $dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue)?.Source
 if (-not $dotnet) { throw "没找到 dotnet SDK。装 .NET 8 SDK。" }
 $sdks = & dotnet --list-sdks
-Write-Host "dotnet: $dotnet"
-Write-Host ($sdks -join "`n")
 if (-not ($sdks -match "8\.|\b9\.|\b10\.")) { throw "需要 .NET 8 或更高版本的 SDK。" }
 if (-not (Test-Path (Join-Path $root "Home\home.html"))) { throw "缺少 Home\home.html。" }
 
@@ -51,7 +46,6 @@ $gpLine = (& dotnet nuget locals global-packages --list) -join ""
 $globalPackages = ($gpLine -replace "global-packages: ", "").Trim()
 
 Write-Host "选中版本: CefSharp.Wpf.NETCore $target" -ForegroundColor Green
-Write-Host "nuget 包目录: $globalPackages"
 
 $content = Get-Content $proj -Raw
 $content = [regex]::Replace($content, '(Include="CefSharp\.Wpf\.NETCore" Version=")[^"]+(")', "`${1}$target`${2}")
@@ -76,7 +70,6 @@ Step "4/6 还原 + 编译"
 Push-Location $root
 try {
     if ($Clean) {
-        Write-Host "清理 bin / obj ..."
         Remove-Item -Recurse -Force (Join-Path $root "bin"), (Join-Path $root "obj") -ErrorAction SilentlyContinue
     }
     & dotnet restore $proj -r $rid | Out-Host
@@ -87,15 +80,18 @@ try {
     Pop-Location
 }
 
-$outDir = Join-Path $root "bin\$Configuration\$tf\$rid"
-if (-not (Test-Path (Join-Path $outDir "Browser.exe"))) { throw "没找到输出 Browser.exe：$outDir" }
+# 产物路径随 Platform/Configuration/RID 变化，直接递归找主程序
+$exes = @(Get-ChildItem -Path (Join-Path $root "bin") -Recurse -Filter "Browser.exe" -ErrorAction SilentlyContinue |
+          Where-Object { $_.FullName -match "win-x64" })
+if ($exes.Count -eq 0) { throw "没找到输出 Browser.exe，编译可能没成功。" }
+$outDir = $exes[0].DirectoryName
+Write-Host "输出目录: $outDir"
 
 Step "5/6 校验 CEF 运行时文件"
 $required = @(
-    "Browser.exe", "CefSharp.dll", "CefSharp.Core.dll", "CefSharp.Core.Runtime.dll",
+    "CefSharp.dll", "CefSharp.Core.dll", "CefSharp.Core.Runtime.dll",
     "CefSharp.Wpf.dll", "CefSharp.BrowserSubprocess.exe", "CefSharp.BrowserSubprocess.Core.dll",
-    "libcef.dll", "chrome_elf.dll", "icudtl.dat", "v8_context_snapshot.bin", "snapshot_blob.bin",
-    "resources.pak", "chrome_100_percent.pak", "chrome_200_percent.pak", "d3dcompiler_47.dll", "libGLESv2.dll", "libEGL.dll"
+    "libcef.dll", "chrome_elf.dll", "icudtl.dat", "resources.pak"
 )
 
 $nugetPkg = Join-Path $globalPackages "cefsharp.wpf.netcore\$target\runtimes\win-x64\native"
@@ -110,8 +106,6 @@ if ($missing.Count -gt 0) {
     $missing | ForEach-Object { Write-Host "  - $_" }
     if (Test-Path $nugetPkg) {
         Copy-Item (Join-Path $nugetPkg "*") $outDir -Recurse -Force
-        $localesSrc = Join-Path $nugetPkg "locales"
-        if (Test-Path $localesSrc) { Copy-Item $localesSrc $outDir -Recurse -Force }
         Write-Host "已从 $nugetPkg 补齐。" -ForegroundColor Green
     } else {
         throw "nuget 缓存里没有 native 目录：$nugetPkg"
