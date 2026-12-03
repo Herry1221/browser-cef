@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>浏览器</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  .wrap { width: min(560px, 80vw); }
+  .logo { text-align: center; font-size: 42px; letter-spacing: 6px; color: #1e1e1e; margin-bottom: 34px; font-weight: 300; }
+  .box { display: flex; align-items: center; border: 1px solid #dcdcdc; border-radius: 999px; padding: 6px 6px 6px 22px; transition: border-color .15s, box-shadow .15s; }
+  .box:focus-within { border-color: #1a73e8; box-shadow: 0 1px 6px rgba(26,115,232,.22); }
+  input { flex: 1; border: 0; outline: 0; font-size: 17px; padding: 12px 0; background: transparent; }
+  .go { border: 0; background: #1a73e8; color: #fff; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  .tip { text-align: center; color: #9aa0a6; font-size: 13px; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">浏览器</div>
+    <div class="box">
+      <input id="q" autofocus autocomplete="off" spellcheck="false" placeholder="搜索或输入网址">
+      <button class="go" id="btn">→</button>
+    </div>
+    <div class="tip">输入关键字直接搜索，输入完整网址可直接打开</div>
+  </div>
+<script>
+  var q = document.getElementById('q');
+
+  function go() {
+    var v = q.value.trim();
+    if (!v) return;
+    if (/^(https?|file|chrome-extension|about):\/\/?/i.test(v) || /^localhost(:\d+)?(\/|$)/i.test(v) || /^[\w.-]+\.\w{2,}(\/|$)/i.test(v)) {
+      var u = /^(https?|file|about|chrome-extension):/i.test(v) ? v : 'https://' + v;
+      location.href = u;
+    } else {
+      location.href = 'https://www.bing.com/search?q=' + encodeURIComponent(v);
+    }
+  }
+
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+  document.getElementById('btn').addEventListener('click', go);
+</script>
+</body>
+</html>
