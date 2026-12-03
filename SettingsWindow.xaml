@@ -6,7 +6,8 @@
     Title="设置"
     Height="720" Width="860"
     WindowStartupLocation="CenterOwner"
-    Background="#F3F3F3">
+    Background="{DynamicResource PanelBg}"
+    FontFamily="Segoe UI Variable Text, Segoe UI">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -14,13 +15,14 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="24,18">
-            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="24,20">
+            <StackPanel MaxWidth="700" HorizontalAlignment="Left">
 
-                <TextBlock Text="常规" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="常规" FontSize="19" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,12" />
 
-                <StackPanel Margin="0,0,0,14">
-                    <TextBlock Text="默认搜索引擎" Margin="0,0,0,4" />
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="默认搜索引擎" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
                     <ComboBox x:Name="EngineBox" Width="420" HorizontalAlignment="Left" SelectionChanged="OnEngineChanged">
                         <ComboBoxItem Content="Bing" Tag="https://www.bing.com/search?q={q}" />
                         <ComboBoxItem Content="百度" Tag="https://www.baidu.com/s?wd={q}" />
@@ -28,74 +30,79 @@
                         <ComboBoxItem Content="搜狗" Tag="https://www.sogou.com/web?query={q}" />
                         <ComboBoxItem Content="自定义模板" Tag="custom" />
                     </ComboBox>
-                    <TextBox x:Name="EngineTemplateBox" Width="420" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="8,4" />
+                    <TextBox x:Name="EngineTemplateBox" Width="420" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="8,5" />
                 </StackPanel>
 
-                <StackPanel Margin="0,0,0,14">
-                    <TextBlock Text="主页 / 新标签页地址（留空使用内置极简首页）" Margin="0,0,0,4" />
-                    <TextBox x:Name="HomeBox" Width="420" HorizontalAlignment="Left" Padding="8,4" />
+                <StackPanel Margin="0,0,0,8">
+                    <TextBlock Text="主页 / 新标签页地址（留空使用内置极简首页）"
+                               Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
+                    <TextBox x:Name="HomeBox" Width="420" HorizontalAlignment="Left" Padding="8,5" />
                 </StackPanel>
 
-                <Separator Margin="0,6,0,16" />
+                <Border Height="1" Background="{DynamicResource LineColor}" Margin="0,14,0,18" />
 
-                <TextBlock Text="下载与缓存" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="下载与缓存" FontSize="19" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,12" />
 
-                <StackPanel Margin="0,0,0,14">
-                    <TextBlock Text="下载目录" Margin="0,0,0,4" />
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="下载目录" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
                     <Grid Width="560" HorizontalAlignment="Left">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="DownloadBox" Grid.Column="0" Padding="8,4" />
-                        <Button Grid.Column="1" Content="浏览…" Margin="6,0,0,0" Padding="12,3" Click="OnPickDownload" />
+                        <TextBox x:Name="DownloadBox" Grid.Column="0" Padding="8,5" />
+                        <Button Grid.Column="1" Content="浏览…" Margin="8,0,0,0" Padding="12,4" Click="OnPickDownload" />
                     </Grid>
                 </StackPanel>
 
-                <StackPanel Margin="0,0,0,14">
-                    <TextBlock Text="缓存目录（改动需重启生效）" Margin="0,0,0,4" />
+                <StackPanel Margin="0,0,0,8">
+                    <TextBlock Text="缓存目录（改动需重启生效）" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
                     <Grid Width="560" HorizontalAlignment="Left">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="CacheBox" Grid.Column="0" Padding="8,4" />
-                        <Button Grid.Column="1" Content="打开" Margin="6,0,0,0" Padding="12,3" Click="OnOpenCache" />
-                        <Button Grid.Column="2" Content="清除缓存" Margin="6,0,0,0" Padding="12,3" Click="OnClearCache" />
+                        <TextBox x:Name="CacheBox" Grid.Column="0" Padding="8,5" />
+                        <Button Grid.Column="1" Content="打开" Margin="8,0,0,0" Padding="12,4" Click="OnOpenCache" />
+                        <Button Grid.Column="2" Content="清除缓存" Margin="6,0,0,0" Padding="12,4" Click="OnClearCache" />
                     </Grid>
                 </StackPanel>
 
-                <Separator Margin="0,6,0,16" />
+                <Border Height="1" Background="{DynamicResource LineColor}" Margin="0,14,0,18" />
 
-                <TextBlock Text="网络" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="网络" FontSize="19" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,12" />
 
-                <StackPanel Margin="0,0,0,14">
-                    <TextBlock Text="代理服务器（重启生效，留空为直连）" Margin="0,0,0,4" />
-                    <TextBox x:Name="ProxyBox" Width="420" HorizontalAlignment="Left" Padding="8,4" />
-                </StackPanel>
+                <TextBlock Text="代理服务器（重启生效，留空为直连）"
+                           Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
+                <TextBox x:Name="ProxyBox" Width="420" HorizontalAlignment="Left" Padding="8,5"
+                         ToolTip="例如 http://127.0.0.1:7890 或 socks5://127.0.0.1:1080" />
 
-                <Separator Margin="0,6,0,16" />
+                <Border Height="1" Background="{DynamicResource LineColor}" Margin="0,18,0,18" />
 
-                <TextBlock Text="扩展程序" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6" />
-                <TextBlock TextWrapping="Wrap" Foreground="#8A6D3B" Background="#FFF8E1" Padding="10" Margin="0,0,0,12">
-                    基于 CEF 的扩展支持是实验性的：只能加载已解压的扩展目录，且仅支持 CEF 实现了的那部分 chrome.* API。
-            </TextBlock>
+                <TextBlock Text="扩展程序" FontSize="19" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,8" />
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource WarnFg}"
+                           Background="{DynamicResource WarnBg}" Padding="12,10" CornerRadius="8" Margin="0,0,0,12"
+                           Text="基于 CEF 的扩展支持是实验性的：只能加载已解压的扩展目录，且仅支持 CEF 实现了的那部分 chrome.* API。" />
 
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <Button Content="加载扩展目录…" Padding="14,5" Click="OnLoadExtension" />
-                </StackPanel>
-                <TextBlock x:Name="ExtensionLog" TextWrapping="Wrap" Foreground="#666" />
+                <Button Content="加载扩展目录…" Padding="14,5" HorizontalAlignment="Left" Click="OnLoadExtension" />
+                <TextBlock x:Name="ExtensionLog" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondary}" Margin="0,10,0,0" />
 
-                <Separator Margin="0,16,0,16" />
+                <Border Height="1" Background="{DynamicResource LineColor}" Margin="0,18,0,18" />
 
-                <TextBlock Text="关于" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
-                <TextBlock x:Name="AboutBox" TextWrapping="Wrap" Foreground="#555" />
+                <TextBlock Text="关于" FontSize="19" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10" />
+                <TextBlock x:Name="AboutBox" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" />
 
             </StackPanel>
         </ScrollViewer>
 
-        <Border Grid.Row="1" Background="#FAFAFA" BorderBrush="#E5E5E5" BorderThickness="0,1,0,0" Padding="18,10">
+        <Border Grid.Row="1" Background="{DynamicResource SectionBg}"
+                BorderBrush="{DynamicResource LineColor}" BorderThickness="0,1,0,0" Padding="18,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="取消" Padding="18,5" Margin="0,0,10,0" Click="OnCancel" />
                 <Button Content="保存" Padding="22,5" Click="OnSave" />
