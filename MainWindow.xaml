@@ -9,30 +9,22 @@
     MinHeight="520" MinWidth="860"
     WindowStartupLocation="CenterScreen"
     WindowStyle="None"
-    Background="#FFFFFF"
+    Background="{DynamicResource WindowBg}"
     TextOptions.TextFormattingMode="Display"
     UseLayoutRounding="True"
-    StateChanged="OnWindowStateChanged">
+    StateChanged="OnWindowStateChanged"
+    SizeChanged="OnWindowSizeChanged">
 
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <SolidColorBrush x:Key="TextPrimary" Color="#1F2328" />
-        <SolidColorBrush x:Key="TextSecondary" Color="#5C636A" />
-        <SolidColorBrush x:Key="StripBg" Color="#F1F3F5" />
-        <SolidColorBrush x:Key="HoverBg" Color="#E7EAED" />
-        <SolidColorBrush x:Key="PressedBg" Color="#DCE0E4" />
-        <SolidColorBrush x:Key="LineColor" Color="#E1E4E8" />
-        <SolidColorBrush x:Key="AccentColor" Color="#0067C0" />
-
-        <!-- 工具栏圆形图标按钮 -->
         <Style x:Key="IconBtn" TargetType="Button">
             <Setter Property="Width" Value="34" />
             <Setter Property="Height" Value="34" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
             <Setter Property="FontSize" Value="15" />
@@ -45,10 +37,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBg}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PressedBg}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PressedBg}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.35" />
@@ -59,10 +51,9 @@
             </Setter>
         </Style>
 
-        <!-- 窗口按钮 -->
         <Style x:Key="WinBtn" TargetType="Button" BasedOn="{StaticResource IconBtn}">
             <Setter Property="Width" Value="46" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="Height" Value="34" />
             <Setter Property="FontSize" Value="10" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -72,10 +63,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBg}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PressedBg}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PressedBg}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -92,8 +83,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#C42B1C" />
-                                <Setter Property="Foreground" Value="White" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CloseHoverBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource CloseHoverFg}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#B02A1B" />
@@ -108,8 +99,8 @@
         <Style x:Key="AddressBox" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-            <Setter Property="CaretBrush" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource TextPrimary}" />
             <Setter Property="FontSize" Value="13.5" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Template">
@@ -123,7 +114,8 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="RootBorder" Background="#FFFFFF" BorderBrush="{StaticResource LineColor}" BorderThickness="1" CornerRadius="0">
+    <Border x:Name="RootBorder" Background="{DynamicResource WindowBg}"
+            BorderBrush="{DynamicResource LineColor}" BorderThickness="1" CornerRadius="0">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="46" />
@@ -131,9 +123,9 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- 一行：标签条 + 新建 + 窗口按钮，整行可拖拽 -->
-            <Border Grid.Row="0" Background="{StaticResource StripBg}" BorderBrush="{StaticResource LineColor}"
-                    BorderThickness="0,0,0,1" MouseLeftButtonDown="OnTitleBarMouseDown">
+            <Border Grid.Row="0" Background="{DynamicResource StripBg}"
+                    BorderBrush="{DynamicResource LineColor}" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="OnTitleBarMouseDown">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -141,14 +133,15 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Hidden"
-                                  VerticalScrollBarVisibility="Disabled" Padding="10,7,0,0">
+                    <ScrollViewer x:Name="TabScroll" Grid.Column="0" HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Disabled" Padding="10,6,0,0"
+                                  SizeChanged="OnTabStripSizeChanged">
                         <StackPanel x:Name="TabStrip" Orientation="Horizontal" />
                     </ScrollViewer>
 
                     <Button Grid.Column="1" Style="{StaticResource IconBtn}" Content="&#xE710;"
-                            Width="30" Height="30" Margin="4,7,8,0" Click="OnNewTab"
-                            ToolTip="新建标签页 (Ctrl+T)" />
+                            Width="30" Height="30" Margin="4,6,8,0" VerticalAlignment="Top"
+                            Click="OnNewTab" ToolTip="新建标签页 (Ctrl+T)" />
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
                         <Button x:Name="MinBtn" Style="{StaticResource WinBtn}" Content="&#xE921;" Click="OnMinimize" ToolTip="最小化" />
@@ -158,8 +151,8 @@
                 </Grid>
             </Border>
 
-            <!-- 二行：导航 + 地址胶囊 + 设置 -->
-            <Border Grid.Row="1" Background="#FAFBFC" BorderBrush="{StaticResource LineColor}" BorderThickness="0,0,0,1">
+            <Border Grid.Row="1" Background="{DynamicResource ToolbarBg}"
+                    BorderBrush="{DynamicResource LineColor}" BorderThickness="0,0,0,1">
                 <Grid Margin="10,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -178,30 +171,29 @@
                             Margin="0,0,10,0" VerticalAlignment="Center" Click="OnReload" ToolTip="刷新 / 停止" />
 
                     <Border x:Name="AddressBorder" Grid.Column="3" Height="34" VerticalAlignment="Center"
-                            Background="#FFFFFF" BorderBrush="{StaticResource LineColor}" BorderThickness="1"
-                            CornerRadius="17">
-                        <Grid Margin="12,0,8,0">
+                            Background="{DynamicResource AddressBg}" BorderBrush="{DynamicResource LineColor}"
+                            BorderThickness="1" CornerRadius="17">
+                        <Grid Margin="13,0,10,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="&#xE774;" VerticalAlignment="Center"
                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"
-                                       Foreground="{StaticResource TextSecondary}" Margin="0,0,8,0" />
+                                       Foreground="{DynamicResource TextSecondary}" Margin="0,0,9,0" />
                             <TextBox x:Name="AddressBar" Grid.Column="1" Style="{StaticResource AddressBox}"
                                      KeyDown="OnAddressKeyDown" GotFocus="OnAddressGotFocus" LostFocus="OnAddressLostFocus" />
                         </Grid>
                     </Border>
 
                     <Button Grid.Column="4" Style="{StaticResource IconBtn}" Content="&#xEDE1;"
-                            Margin="8,0,0,0" VerticalAlignment="Center" Click="OnOpenInNewTab" ToolTip="在新标签打开地址" />
+                            Margin="8,0,0,0" VerticalAlignment="Center" Click="OnOpenInNewTab" ToolTip="在新建标签页打开" />
                     <Button Grid.Column="5" Style="{StaticResource IconBtn}" Content="&#xE713;"
                             Margin="2,0,0,0" VerticalAlignment="Center" Click="OnSettings" ToolTip="设置" />
                 </Grid>
             </Border>
 
-            <!-- 三行：页面内容 -->
-            <Grid x:Name="ContentHost" Grid.Row="2" Background="#FFFFFF" />
+            <Grid x:Name="ContentHost" Grid.Row="2" Background="{DynamicResource WindowBg}" />
         </Grid>
     </Border>
 </Window>
