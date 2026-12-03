@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using CefSharp;
+using CefSharp.Wpf;
 
 namespace Browser;
 
@@ -47,7 +49,7 @@ public partial class App : Application
 
     private static void InitializeCef()
     {
-        var settings = new CefSharp.CefSettings
+        var settings = new CefSettings
         {
             CachePath = AppSettings.Current.CacheDir,
             BrowserSubprocessPath = Path.Combine(AppContext.BaseDirectory, "CefSharp.BrowserSubprocess.exe"),
@@ -63,19 +65,19 @@ public partial class App : Application
         if (!string.IsNullOrWhiteSpace(AppSettings.Current.ProxyServer))
             settings.CefCommandLineArgs.Add("proxy-server", AppSettings.Current.ProxyServer);
 
-        CefSharp.Cef.Initialize(settings, performDependencyCheck: false);
+        Cef.Initialize(settings, performDependencyCheck: false);
 
         var timer = new DispatcherTimer(DispatcherPriority.Background)
         {
             Interval = TimeSpan.FromMilliseconds(8)
         };
-        timer.Tick += (_, _) => CefSharp.Cef.DoMessageLoopWork();
+        timer.Tick += (_, _) => Cef.DoMessageLoopWork();
         timer.Start();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        try { CefSharp.Cef.Shutdown(); } catch { }
+        try { Cef.Shutdown(); } catch { }
         base.OnExit(e);
     }
 }
