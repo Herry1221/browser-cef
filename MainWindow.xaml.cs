@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         public TextBlock TitleText;
         public Button CloseButton;
         public string Title = "新标签页";
+        public string PendingUrl;
     }
 
     private const double MaxTabWidth = 220;
@@ -44,7 +45,7 @@ public partial class MainWindow : Window
         RelayoutTabs();
     }
 
-    // ---------------- 标签页 -------------
+    // ---------------- 标签页 ----------------
 
     private TabEntry CreateTab(string url)
     {
@@ -132,6 +133,26 @@ public partial class MainWindow : Window
                 ReloadBtn.Content = e.IsLoading ? "\uE711" : "\uE72C";
         };
 
+        // CEF 浏览器是异步创建的：初始化完成之前不能碰 GetBrowser()
+        browser.IsBrowserInitializedChanged += (_, _) =>
+        {
+            if (!browser.IsBrowserInitialized) return;
+
+            var pending = entry.PendingUrl;
+            if (!string.IsNullOrEmpty(pending))
+            {
+                entry.PendingUrl = null;
+                try { browser.Load(pending); } catch { }
+            }
+
+            if (ReferenceEquals(entry, _active))
+            {
+                AddressBar.Text = browser.Address ?? "";
+                ReloadBtn.Content = SafeIsLoading(browser) ? "\uE711" : "\uE72C";
+                SetNavEnabled(browser);
+            }
+        };
+
         _tabs.Add(entry);
         TabStrip.Children.Add(container);
         ContentHost.Children.Add(browser);
@@ -158,7 +179,7 @@ public partial class MainWindow : Window
         }
 
         AddressBar.Text = entry.Browser.Address ?? "";
-        ReloadBtn.Content = entry.Browser.IsLoading ? "\uE711" : "\uE72C";
+        ReloadBtn.Content = SafeIsLoading(entry.Browser) ? "\uE711" : "\uE72C";
         SetNavEnabled(entry.Browser);
         entry.Browser.Focus();
 
@@ -193,7 +214,7 @@ public partial class MainWindow : Window
         RelayoutTabs();
     }
 
-    // ---------------- 拖拽重排 -------------
+    // ---------------- 拖拽重排 ----------------
 
     private void BeginDrag(TabEntry entry, MouseButtonEventArgs e)
     {
@@ -262,7 +283,7 @@ public partial class MainWindow : Window
         TabStrip.Children.Insert(target, entry.Container);
     }
 
-    // ---------------- 标签宽度自适应 + 滚动 -------------
+    // ---------------- 标签宽度自适应 + 滚动 ----------------
 
     private void RelayoutTabs()
     {
@@ -292,15 +313,36 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    // ---------------- 工具栏与导航 -------------
+    // ---------------- 工具栏与导航 ----------------
 
     private ChromiumWebBrowser ActiveBrowser => _active?.Browser;
 
+    private static bool SafeIsLoading(ChromiumWebBrowser browser)
+    {
+        try { return browser != null && browser.IsBrowserInitialized && browser.IsLoading; }
+        catch { return false; }
+    }
+
     private void SetNavEnabled(ChromiumWebBrowser browser)
     {
-        var b = browser?.GetBrowser();
-        BackBtn.IsEnabled = b != null && b.CanGoBack;
-        ForwardBtn.IsEnabled = b != null && b.CanGoForward;
+        if (browser == null || !browser.IsBrowserInitialized)
+        {
+            BackBtn.IsEnabled = false;
+            ForwardBtn.IsEnabled = false;
+            return;
+        }
+
+        try
+        {
+            var b = browser.GetBrowser();
+            BackBtn.IsEnabled = b != null && b.CanGoBack;
+            ForwardBtn.IsEnabled = b != null && b.CanGoForward;
+        }
+        catch
+        {
+            BackBtn.IsEnabled = false;
+            ForwardBtn.IsEnabled = false;
+        }
     }
 
     private void OnNewTab(object sender, RoutedEventArgs e) => AddTab(AppSettings.Current.HomePageUrl(), true);
@@ -311,8 +353,6 @@ public partial class MainWindow : Window
         if (string.IsNullOrEmpty(url)) return;
         AddTab(url.Contains("://") ? url : "https://" + url, true);
     }
-
-    private void OnClosedTabButton(object sender, RoutedEventArgs e) { }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
@@ -350,14 +390,23 @@ public partial class MainWindow : Window
         var text = (input ?? "").Trim();
         if (string.IsNullOrEmpty(text)) return;
 
-        var b = ActiveBrowser;
-        if (b == null) return;
+        var entry = _active;
+        if (entry == null) return;
+        var browser = entry.Browser;
 
         var target = LooksLikeUrl(text)
             ? (text.Contains("://") ? text : "https://" + text)
             : AppSettings.Current.BuildSearchUrl(text);
 
-        b.Load(target);
+        if (!browser.IsBrowserInitialized)
+        {
+            entry.PendingUrl = target;
+            AddressBar.Text = target;
+            return;
+        }
+
+        try { browser.Load(target); }
+        catch { entry.PendingUrl = target; }
     }
 
     private static bool LooksLikeUrl(string s) =>
@@ -371,22 +420,35 @@ public partial class MainWindow : Window
 
     private void OnBack(object sender, RoutedEventArgs e)
     {
-        ActiveBrowser?.GetBrowser()?.GoBack();
-        SetNavEnabled(ActiveBrowser);
+        var browser = ActiveBrowser;
+        if (browser == null || !browser.IsBrowserInitialized) return;
+
+        try { browser.GetBrowser()?.GoBack(); } catch { }
+        SetNavEnabled(browser);
     }
 
     private void OnForward(object sender, RoutedEventArgs e)
     {
-        ActiveBrowser?.GetBrowser()?.GoForward();
-        SetNavEnabled(ActiveBrowser);
+        var browser = ActiveBrowser;
+        if (browser == null || !browser.IsBrowserInitialized) return;
+
+        try { browser.GetBrowser()?.GoForward(); } catch { }
+        SetNavEnabled(browser);
     }
 
     private void OnReload(object sender, RoutedEventArgs e)
     {
-        var b = ActiveBrowser?.GetBrowser();
-        if (b == null) return;
-        if (ActiveBrowser.IsLoading) b.StopLoad();
-        else b.Reload();
+        var browser = ActiveBrowser;
+        if (browser == null || !browser.IsBrowserInitialized) return;
+
+        try
+        {
+            var b = browser.GetBrowser();
+            if (b == null) return;
+            if (SafeIsLoading(browser)) b.StopLoad();
+            else b.Reload();
+        }
+        catch { }
     }
 
     private void OnSettings(object sender, RoutedEventArgs e)
@@ -408,7 +470,7 @@ public partial class MainWindow : Window
         AddressBorder.BorderBrush = ThemeManager.Brush("LineColor");
     }
 
-    // ---------------- 主题与窗口外框 -------------
+    // ---------------- 主题与窗口外框 ----------------
 
     private void OnThemeChanged()
     {

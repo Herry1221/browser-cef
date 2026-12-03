@@ -1,8 +1,8 @@
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using CefSharp;
-using CefSharp.Wpf;
 
 namespace Browser;
 
@@ -11,6 +11,20 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        DispatcherUnhandledException += (_, args) =>
+        {
+            LogError(args.Exception);
+            MessageBox.Show("程序出现异常：\n\n" + args.Exception.Message +
+                            "\n\n详细信息已写入 " + Path.Combine(AppSettings.Dir, "error.log"),
+                            "浏览器", MessageBoxButton.OK, MessageBoxImage.Error);
+            args.Handled = true;
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex) LogError(ex);
+        };
 
         ThemeManager.Init();
         AppSettings.Load();
@@ -21,13 +35,24 @@ public partial class App : Application
         main.Show();
     }
 
+    private static void LogError(Exception ex)
+    {
+        try
+        {
+            Directory.CreateDirectory(AppSettings.Dir);
+            File.AppendAllText(Path.Combine(AppSettings.Dir, "error.log"),
+                $"==== {DateTime.Now:yyyy-MM-dd HH:mm:ss} ====\r\n{ex}\r\n\r\n");
+        }
+        catch { }
+    }
+
     private static void InitializeCef()
     {
         var settings = new CefSettings
         {
             CachePath = AppSettings.Current.CacheDir,
-            BrowserSubprocessPath = System.IO.Path.Combine(AppContext.BaseDirectory, "CefSharp.BrowserSubprocess.exe"),
-            LogFile = System.IO.Path.Combine(AppSettings.Dir, "debug.log"),
+            BrowserSubprocessPath = Path.Combine(AppContext.BaseDirectory, "CefSharp.BrowserSubprocess.exe"),
+            LogFile = Path.Combine(AppSettings.Dir, "debug.log"),
             Locale = "zh-CN",
             MultiThreadedMessageLoop = false,
         };
