@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Browser.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="设置"
+    Height="720" Width="860"
+    WindowStartupLocation="CenterOwner"
+    Background="#F3F3F3">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="24,18">
+            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+
+                <TextBlock Text="常规" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                <StackPanel Margin="0,0,0,14">
+                    <TextBlock Text="默认搜索引擎" Margin="0,0,0,4" />
+                    <ComboBox x:Name="EngineBox" Width="420" HorizontalAlignment="Left" SelectionChanged="OnEngineChanged">
+                        <ComboBoxItem Content="Bing" Tag="https://www.bing.com/search?q={q}" />
+                        <ComboBoxItem Content="百度" Tag="https://www.baidu.com/s?wd={q}" />
+                        <ComboBoxItem Content="Google" Tag="https://www.google.com/search?q={q}" />
+                        <ComboBoxItem Content="搜狗" Tag="https://www.sogou.com/web?query={q}" />
+                        <ComboBoxItem Content="自定义模板" Tag="custom" />
+                    </ComboBox>
+                    <TextBox x:Name="EngineTemplateBox" Width="420" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="8,4" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,14">
+                    <TextBlock Text="主页 / 新标签页地址（留空使用内置极简首页）" Margin="0,0,0,4" />
+                    <TextBox x:Name="HomeBox" Width="420" HorizontalAlignment="Left" Padding="8,4" />
+                </StackPanel>
+
+                <Separator Margin="0,6,0,16" />
+
+                <TextBlock Text="下载与缓存" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                <StackPanel Margin="0,0,0,14">
+                    <TextBlock Text="下载目录" Margin="0,0,0,4" />
+                    <Grid Width="560" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="DownloadBox" Grid.Column="0" Padding="8,4" />
+                        <Button Grid.Column="1" Content="浏览…" Margin="6,0,0,0" Padding="12,3" Click="OnPickDownload" />
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,14">
+                    <TextBlock Text="缓存目录（改动需重启生效）" Margin="0,0,0,4" />
+                    <Grid Width="560" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CacheBox" Grid.Column="0" Padding="8,4" />
+                        <Button Grid.Column="1" Content="打开" Margin="6,0,0,0" Padding="12,3" Click="OnOpenCache" />
+                        <Button Grid.Column="2" Content="清除缓存" Margin="6,0,0,0" Padding="12,3" Click="OnClearCache" />
+                    </Grid>
+                </StackPanel>
+
+                <Separator Margin="0,6,0,16" />
+
+                <TextBlock Text="网络" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                <StackPanel Margin="0,0,0,14">
+                    <TextBlock Text="代理服务器（重启生效，留空为直连）" Margin="0,0,0,4" />
+                    <TextBox x:Name="ProxyBox" Width="420" HorizontalAlignment="Left" Padding="8,4" />
+                </StackPanel>
+
+                <Separator Margin="0,6,0,16" />
+
+                <TextBlock Text="扩展程序" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock TextWrapping="Wrap" Foreground="#8A6D3B" Background="#FFF8E1" Padding="10" Margin="0,0,0,12">
+                    基于 CEF 的扩展支持是实验性的：只能加载已解压的扩展目录，且仅支持 CEF 实现了的那部分 chrome.* API。
+            </TextBlock>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="加载扩展目录…" Padding="14,5" Click="OnLoadExtension" />
+                </StackPanel>
+                <TextBlock x:Name="ExtensionLog" TextWrapping="Wrap" Foreground="#666" />
+
+                <Separator Margin="0,16,0,16" />
+
+                <TextBlock Text="关于" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock x:Name="AboutBox" TextWrapping="Wrap" Foreground="#555" />
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Background="#FAFAFA" BorderBrush="#E5E5E5" BorderThickness="0,1,0,0" Padding="18,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消" Padding="18,5" Margin="0,0,10,0" Click="OnCancel" />
+                <Button Content="保存" Padding="22,5" Click="OnSave" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
